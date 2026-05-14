@@ -18,6 +18,13 @@ cleanup() {
 
 trap cleanup EXIT INT TERM
 
+if [[ ! -f "$ENV_FILE" ]]; then
+  echo "claude-zen: missing environment file: $ENV_FILE" >&2
+  echo "Create it with: cp .env.zen.example .env.zen" >&2
+  echo "Then edit .env.zen and set UPSTREAM_API_KEY." >&2
+  exit 1
+fi
+
 set -a
 source "$ENV_FILE"
 set +a

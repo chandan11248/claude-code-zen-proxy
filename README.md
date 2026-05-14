@@ -106,9 +106,11 @@ The repository also includes a wrapper script for running Claude Code through a 
 
 The wrapper starts its own proxy, waits for the health check, runs Claude with the Zen-only settings file, and stops the proxy when Claude exits.
 
-Prepare `.env.zen` from `.env.example`, then run:
+Prepare `.env.zen`, then run:
 
 ```bash
+cp .env.zen.example .env.zen
+# edit .env.zen and set UPSTREAM_API_KEY
 ./claude-zen.sh --print "Reply with exactly: zen proxy ok"
 ```
 
