@@ -57,12 +57,12 @@ test("converts anthropic tool definitions and conversation history to OpenAI cha
   const openAi = anthropicRequestToOpenAiRequest(request, {
     upstreamModel: "deepseek-v4-flash-free",
     deepseekThinkingType: "enabled",
-    deepseekReasoningEffort: "max",
+    upstreamReasoningEffort: "xhigh",
   });
 
   assert.equal(openAi.model, "deepseek-v4-flash-free");
   assert.deepEqual(openAi.thinking, { type: "enabled" });
-  assert.equal(openAi.reasoning_effort, "max");
+  assert.equal(openAi.reasoning_effort, "xhigh");
   assert.deepEqual(openAi.tools, [
     {
       type: "function",
@@ -177,7 +177,7 @@ test("passes anthropic thinking blocks back to upstream reasoning_content", () =
     {
       upstreamModel: "deepseek-v4-flash-free",
       deepseekThinkingType: "enabled",
-      deepseekReasoningEffort: "max",
+      upstreamReasoningEffort: "xhigh",
     },
   );
 
@@ -187,7 +187,7 @@ test("passes anthropic thinking blocks back to upstream reasoning_content", () =
   );
 });
 
-test("maps anthropic effort values onto DeepSeek reasoning_effort", () => {
+test("maps anthropic effort values onto Zen reasoning_effort", () => {
   const xhighRequest = anthropicRequestToOpenAiRequest(
     {
       model: "claude-code-proxy",
@@ -197,7 +197,7 @@ test("maps anthropic effort values onto DeepSeek reasoning_effort", () => {
     {
       upstreamModel: "deepseek-v4-flash-free",
       deepseekThinkingType: "enabled",
-      deepseekReasoningEffort: "high",
+      upstreamReasoningEffort: "high",
     },
   );
 
@@ -210,12 +210,30 @@ test("maps anthropic effort values onto DeepSeek reasoning_effort", () => {
     {
       upstreamModel: "deepseek-v4-flash-free",
       deepseekThinkingType: "enabled",
-      deepseekReasoningEffort: "max",
+      upstreamReasoningEffort: "xhigh",
     },
   );
 
-  assert.equal(xhighRequest.reasoning_effort, "max");
-  assert.equal(mediumRequest.reasoning_effort, "high");
+  assert.equal(xhighRequest.reasoning_effort, "xhigh");
+  assert.equal(mediumRequest.reasoning_effort, "medium");
+});
+
+test("does not send DeepSeek-only thinking option to Mimo models", () => {
+  const openAi = anthropicRequestToOpenAiRequest(
+    {
+      model: "claude-code-proxy",
+      messages: [{ role: "user", content: "hello" }],
+    },
+    {
+      upstreamModel: "mimo-v2.5-free",
+      deepseekThinkingType: "enabled",
+      upstreamReasoningEffort: "xhigh",
+    },
+  );
+
+  assert.equal(openAi.model, "mimo-v2.5-free");
+  assert.equal(openAi.thinking, undefined);
+  assert.equal(openAi.reasoning_effort, "xhigh");
 });
 
 test("estimates input tokens without an upstream tokenizer", () => {

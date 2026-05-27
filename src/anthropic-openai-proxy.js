@@ -53,18 +53,24 @@ function normalizeToolResultContent(content) {
   return JSON.stringify(content);
 }
 
-function mapEffortToDeepSeek(effort, fallback) {
+function mapEffortToZen(effort, fallback) {
   switch (effort) {
+    case "none":
+    case "minimal":
     case "low":
     case "medium":
     case "high":
-      return "high";
     case "xhigh":
+      return effort;
     case "max":
-      return "max";
+      return "xhigh";
     default:
       return fallback;
   }
+}
+
+function supportsDeepSeekThinking(model) {
+  return typeof model === "string" && model.startsWith("deepseek-");
 }
 
 function contentToBlocks(content) {
@@ -167,21 +173,26 @@ export function anthropicRequestToOpenAiRequest(requestBody, options) {
     requestBody.output_config?.effort ??
     requestBody.metadata?.effort ??
     requestBody.reasoning?.effort;
-  const reasoningEffort = mapEffortToDeepSeek(
+  const reasoningEffort = mapEffortToZen(
     requestedEffort,
-    mapEffortToDeepSeek(options.deepseekReasoningEffort, "max"),
+    mapEffortToZen(options.upstreamReasoningEffort, "xhigh"),
   );
   const thinkingType =
     requestBody.thinking?.type === "disabled" ? "disabled" : options.deepseekThinkingType;
+  const upstreamModel = options.upstreamModel;
 
   return {
-    model: options.upstreamModel,
+    model: upstreamModel,
     stream: Boolean(requestBody.stream),
     temperature: requestBody.temperature,
     max_completion_tokens: requestBody.max_tokens,
-    thinking: {
-      type: thinkingType,
-    },
+    ...(supportsDeepSeekThinking(upstreamModel)
+      ? {
+          thinking: {
+            type: thinkingType,
+          },
+        }
+      : {}),
     reasoning_effort: reasoningEffort,
     messages: openAiMessages,
     ...(Array.isArray(requestBody.stop_sequences) &&

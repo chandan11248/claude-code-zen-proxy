@@ -93,7 +93,7 @@ test("proxy returns anthropic JSON for a non-streaming tool call response", asyn
     upstreamApiKey: "test-key",
     upstreamModel: "deepseek-v4-flash-free",
     deepseekThinkingType: "enabled",
-    deepseekReasoningEffort: "max",
+    upstreamReasoningEffort: "xhigh",
     upstreamChatCompletionsUrl: "http://example.test/v1/chat/completions",
   });
 
@@ -217,7 +217,7 @@ test("proxy converts OpenAI streaming chunks into Anthropic SSE events", async (
     upstreamApiKey: "test-key",
     upstreamModel: "deepseek-v4-flash-free",
     deepseekThinkingType: "enabled",
-    deepseekReasoningEffort: "max",
+    upstreamReasoningEffort: "xhigh",
     upstreamChatCompletionsUrl: "http://example.test/v1/chat/completions",
   });
 
