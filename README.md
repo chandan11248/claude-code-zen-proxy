@@ -134,7 +134,7 @@ cp .env.zen.example .env.zen
 | `ANTHROPIC_MODEL_ALIAS` | `claude-code-proxy` | Local model name exposed to Claude Code |
 | `PROXY_API_KEY` | empty | Optional local API key required by non-public routes |
 | `DEEPSEEK_THINKING_TYPE` | `enabled` | DeepSeek thinking mode forwarded upstream |
-| `DEEPSEEK_REASONING_EFFORT` | `max` | Default reasoning effort for DeepSeek-compatible requests |
+| `UPSTREAM_REASONING_EFFORT` | `xhigh` | Default reasoning effort sent upstream. Zen currently accepts `xhigh`, `high`, `medium`, `low`, `minimal`, or `none`. |
 | `HOST` | `127.0.0.1` | Local bind host |
 | `PORT` | `4040` | Local bind port |
 

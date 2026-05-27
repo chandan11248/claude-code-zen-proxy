@@ -2,7 +2,18 @@
 
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "$0")" && pwd)"
+SCRIPT_PATH="$0"
+while [[ -L "$SCRIPT_PATH" ]]; do
+  LINK_TARGET="$(readlink "$SCRIPT_PATH")"
+  if [[ "$LINK_TARGET" == /* ]]; then
+    SCRIPT_PATH="$LINK_TARGET"
+  else
+    SCRIPT_DIR="$(cd "$(dirname "$SCRIPT_PATH")" && pwd)"
+    SCRIPT_PATH="$SCRIPT_DIR/$LINK_TARGET"
+  fi
+done
+
+ROOT="$(cd "$(dirname "$SCRIPT_PATH")" && pwd)"
 ENV_FILE="$ROOT/.env.zen"
 SETTINGS_FILE="$ROOT/zen-claude-settings.json"
 LOG_FILE="$(mktemp -t claude-zen-proxy.XXXXXX.log)"

@@ -13,6 +13,7 @@ export function loadConfig(env = process.env) {
     anthropicModelAlias: env.ANTHROPIC_MODEL_ALIAS ?? "claude-code-proxy",
     proxyApiKey: env.PROXY_API_KEY ?? "",
     deepseekThinkingType: env.DEEPSEEK_THINKING_TYPE ?? "enabled",
-    deepseekReasoningEffort: env.DEEPSEEK_REASONING_EFFORT ?? "max",
+    upstreamReasoningEffort:
+      env.UPSTREAM_REASONING_EFFORT ?? env.DEEPSEEK_REASONING_EFFORT ?? "xhigh",
   };
 }
